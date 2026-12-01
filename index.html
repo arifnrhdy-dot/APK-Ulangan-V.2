@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathExam CBT - Portal Ulangan Siswa</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      user-select: none;
+    }
+    .katex {
+      font-size: 1.05em;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- Top Header -->
+  <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center font-extrabold text-lg shrink-0">
+          Σ
+        </div>
+        <div class="min-w-0">
+          <div id="headerExamTitle" class="font-extrabold text-sm sm:text-base truncate">Ulangan Harian Matematika</div>
+          <div id="headerExamSubject" class="text-[11px] sm:text-xs text-blue-200 truncate">SMP N 1 Banjarmangu • Kelas 7–9</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span id="syncIndicator" class="hidden sm:inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-blue-100">
+          Sinkronisasi...
+        </span>
+        <div id="examTimerBox" class="hidden px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-sm tracking-wide">
+          <span id="timerDisplay">20:00</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+    <!-- Banner Peringatan -->
+    <div id="studentAlert" class="hidden mb-4 rounded-2xl border px-4 py-3 text-sm font-medium"></div>
+
+    <!-- 1. HALAMAN LOGIN PESERTA -->
+    <section id="loginView" class="max-w-lg mx-auto bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 mt-4">
+      <div class="mb-6">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-950 border border-blue-200 mb-2">
+          Portal Ujian Berbasis Komputer
+        </span>
+        <h1 id="loginCardTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900">Ulangan Harian Matematika</h1>
+        <p id="loginCardDesc" class="text-xs sm:text-sm text-slate-500 mt-1">
+          Lengkapi identitas peserta dan masukkan token ujian dari guru/proktor.
+        </p>
+      </div>
+
+      <form id="studentLoginForm" onsubmit="startExamSession(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Siswa</label>
+          <input
+            id="studentNameInput"
+            type="text"
+            required
+            placeholder="Masukkan nama lengkap sesuai absen"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-900 focus:ring-2 focus:ring-blue-200 outline-none text-sm"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tingkat</label>
+            <select
+              id="studentGradeInput"
+              onchange="updateClassDropdown()"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold"
+            >
+              <option value="7">Kelas 7</option>
+              <option value="8" selected>Kelas 8</option>
+              <option value="9">Kelas 9</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Rombel / Kelas</label>
+            <select
+              id="studentClassInput"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold"
+            ></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Token Ujian</label>
+          <input
+            id="examTokenInput"
+            type="text"
+            required
+            placeholder="Masukkan token"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-900 focus:ring-2 focus:ring-blue-200 outline-none text-sm uppercase font-bold tracking-wider"
+          />
+        </div>
+
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-600 space-y-1">
+          <div>• Durasi pengerjaan: <strong id="infoDurationText">20 menit</strong></div>
+          <div>• Jumlah soal aktif: <strong id="infoTotalQuestionsText">2 soal</strong></div>
+          <div>• Ujian berjalan dalam mode layar penuh (Fullscreen). Jangan berpindah tab atau keluar layar penuh selama tes berlangsung.</div>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3 rounded-xl bg-blue-950 hover:bg-blue-900 text-white font-bold text-sm transition cursor-pointer shadow-xs"
+        >
+          Mulai Mengerjakan Ujian
+        </button>
+      </form>
+    </section>
+
+    <!-- 2. HALAMAN PENGERJAAN SOAL -->
+    <section id="examView" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Area Soal -->
+      <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200 shadow-xs p-5 sm:p-7 flex flex-col justify-between">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-xl bg-blue-950 text-white text-xs font-extrabold">
+                Soal No. <span id="currentQuestionNum">1</span>
+              </span>
+              <span id="currentQuestionTopic" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
+                Matematika
+              </span>
+            </div>
+            <div class="text-xs font-semibold text-slate-500">
+              Pelanggaran: <span id="violationCounter" class="font-bold text-rose-600">0</span> / <span id="maxViolationText">3</span>
+            </div>
+          </div>
+
+          <div id="questionPromptBox" class="py-5 text-base sm:text-lg font-medium text-slate-900 leading-relaxed"></div>
+
+          <div id="optionsContainer" class="space-y-3 mt-2"></div>
+        </div>
+
+        <div class="pt-6 mt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            id="prevBtn"
+            onclick="navigateQuestion(-1)"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-700 disabled:opacity-40 cursor-pointer"
+          >
+            ← Sebelumnya
+          </button>
+
+          <button
+            type="button"
+            id="raguBtn"
+            onclick="toggleRagu()"
+            class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs sm:text-sm font-bold cursor-pointer"
+          >
+            Ragu-Ragu
+          </button>
+
+          <button
+            type="button"
+            id="nextBtn"
+            onclick="navigateQuestion(1)"
+            class="px-4 py-2.5 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs sm:text-sm font-bold cursor-pointer"
+          >
+            Selanjutnya →
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigasi Nomor Soal -->
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5">
+          <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Peserta Ujian</div>
+          <div id="activeStudentName" class="font-extrabold text-slate-900 text-base mt-0.5 truncate">-</div>
+          <div id="activeStudentClass" class="text-xs font-semibold text-blue-900">Kelas -</div>
+
+          <div class="mt-4 pt-4 border-t border-slate-200">
+            <div class="text-xs font-bold text-slate-700 mb-3">Navigasi Nomor Soal</div>
+            <div id="questionNavGrid" class="grid grid-cols-5 gap-2"></div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-slate-200 flex flex-wrap gap-3 text-[11px] text-slate-600">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-emerald-600 inline-block"></span> Dijawab</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-amber-400 inline-block"></span> Ragu</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-slate-200 inline-block"></span> Kosong</span>
+          </div>
+
+          <button
+            type="button"
+            onclick="confirmSubmitExam()"
+            class="w-full mt-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition cursor-pointer"
+          >
+            Selesai & Kirim Jawaban
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 3. HALAMAN KONFIRMASI SELESAI (TANPA MENAMPILKAN SKOR ANGKA) -->
+    <section id="submittedView" class="hidden max-w-lg mx-auto bg-white rounded-3xl border border-slate-200 shadow-sm p-7 sm:p-9 text-center mt-6">
+      <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-extrabold mx-auto mb-4">
+        ✓
+      </div>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Jawaban Berhasil Dikirim</h2>
+      <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+        Terima kasih, <strong id="submittedStudentName" class="text-slate-900">-</strong> (<span id="submittedStudentClass">-</span>).
+        Jawaban ujian Anda telah tersimpan ke sistem guru/proktor.
+      </p>
+
+      <div class="mt-5 rounded-2xl bg-slate-50 border border-slate-200 p-4 text-xs text-slate-600 space-y-1">
+        <div>Status Pengumpulan: <strong id="submittedStatusText" class="text-emerald-700">Selesai</strong></div>
+        <div>Waktu Kirim: <strong id="submittedTimeText">-</strong></div>
+      </div>
+
+      <button
+        type="button"
+        onclick="returnToLoginPage()"
+        class="w-full mt-6 py-3 rounded-xl bg-blue-950 hover:bg-blue-900 text-white font-bold text-sm transition cursor-pointer"
+      >
+        Kembali ke Halaman Login
+      </button>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_CONFIG = {
+      url: 'https://ladkbwjkrgyxiojeivuo.supabase.co',
+      anonKey: 'GANTI_DENGAN_ANON_KEY_PROYEK_BARU',
+      table: 'scores',
+      settingsTable: 'exam_settings',
+      settingsId: 'default',
+      questionsTable: 'exam_questions',
+      questionsId: 'default',
+    };
+
+    const STORAGE_KEYS = {
+      SCORES: 'mathexam_scores_v1',
+      LIVE_SETTINGS: 'mathexam_live_settings_v1',
+      LIVE_QUESTIONS: 'mathexam_live_questions_v1',
+    };
+
+    let supabaseClient = null;
+    if (window.supabase && SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey && !SUPABASE_CONFIG.anonKey.startsWith('GANTI_')) {
+      try {
+        supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+      } catch (e) {}
+    }
+
+    let examSettings = {
+      title: 'Ulangan Harian Matematika',
+      subject: 'Mata Pelajaran Matematika • SMP N 1 Banjarmangu (Kelas 7–9)',
+      token: 'MTK8',
+      durationMinutes: 20,
+      maxViolations: 3,
+      showReview: false,
+    };
+
+    let examQuestions = [
+      {
+        id: 'q1',
+        topic: 'Bilangan Bulat & Pangkat',
+        prompt: 'Hasil dari $3^2 + 4^2$ adalah...',
+        options: ['12', '14', '25', '49'],
+        answerIndex: 2,
+      },
+      {
+        id: 'q2',
+        topic: 'Aljabar',
+        prompt: 'Jika $2x + 6 = 18$, maka nilai $x$ adalah...',
+        options: ['4', '6', '8', '12'],
+        answerIndex: 1,
+      },
+    ];
+
+    let sessionState = {
+      active: false,
+      submitted: false,
+      studentName: '',
+      grade: '8',
+      studentClass: '8A',
+      currentIndex: 0,
+      answers: {},
+      ragu: {},
+      violations: 0,
+      remainingSeconds: 1200,
+      timerId: null,
+    };
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      if (typeof str !== 'string') return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderMath(el = document.body) {
+      if (typeof renderMathInElement === 'function' && el) {
+        try {
+          renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false },
+              { left: '\\[', right: '\\]', display: true },
+            ],
+            throwOnError: false,
+          });
+        } catch (e) {}
+      }
+    }
+
+    function showStudentAlert(msg, type = 'warning') {
+      const box = document.getElementById('studentAlert');
+      const styles = {
+        info: 'bg-blue-50 border-blue-200 text-blue-950',
+        success: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+        warning: 'bg-amber-50 border-amber-200 text-amber-900',
+        error: 'bg-rose-50 border-rose-200 text-rose-900',
+      };
+      box.className = `mb-4 rounded-2xl border px-4 py-3 text-sm font-medium ${styles[type] || styles.warning}`;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function hideStudentAlert() {
+      document.getElementById('studentAlert').classList.add('hidden');
+    }
+
+    function updateClassDropdown() {
+      const grade = document.getElementById('studentGradeInput').value;
+      const clsSelect = document.getElementById('studentClassInput');
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      clsSelect.innerHTML = letters
+        .map((l) => `<option value="${grade}${l}">${grade}${l}</option>`)
+        .join('');
+    }
+
+    function applyExamMetadataToUI() {
+      document.getElementById('headerExamTitle').textContent = examSettings.title;
+      document.getElementById('headerExamSubject').textContent = examSettings.subject;
+      document.getElementById('loginCardTitle').textContent = examSettings.title;
+      document.getElementById('infoDurationText').textContent = `${examSettings.durationMinutes} menit`;
+      document.getElementById('infoTotalQuestionsText').textContent = `${examQuestions.length} soal`;
+      document.getElementById('maxViolationText').textContent = examSettings.maxViolations;
+    }
+
+    async function syncFromSupabase() {
+      const indicator = document.getElementById('syncIndicator');
+      const cachedSettings = loadJSON(STORAGE_KEYS.LIVE_SETTINGS, null);
+      if (cachedSettings) examSettings = { ...examSettings, ...cachedSettings };
+      const cachedQuestions = loadJSON(STORAGE_KEYS.LIVE_QUESTIONS, null);
+      if (Array.isArray(cachedQuestions) && cachedQuestions.length > 0) examQuestions = cachedQuestions;
+
+      if (!supabaseClient) {
+        if (indicator) indicator.textContent = 'Mode Lokal';
+        applyExamMetadataToUI();
+        return;
+      }
+
+      try {
+        const [sRes, qRes] = await Promise.all([
+          supabaseClient.from(SUPABASE_CONFIG.settingsTable).select('*').eq('id', SUPABASE_CONFIG.settingsId).maybeSingle(),
+          supabaseClient.from(SUPABASE_CONFIG.questionsTable).select('*').eq('id', SUPABASE_CONFIG.questionsId).maybeSingle(),
+        ]);
+
+        if (!sRes.error && sRes.data) {
+          examSettings = {
+            title: sRes.data.title || examSettings.title,
+            subject: sRes.data.subject || examSettings.subject,
+            token: sRes.data.token || examSettings.token,
+            durationMinutes: Number(sRes.data.duration_minutes) || examSettings.durationMinutes,
+            maxViolations: Number(sRes.data.max_violations) || examSettings.maxViolations,
+            showReview: Boolean(sRes.data.show_review),
+          };
+          saveJSON(STORAGE_KEYS.LIVE_SETTINGS, examSettings);
+        }
+
+        if (!qRes.error && qRes.data && Array.isArray(qRes.data.questions) && qRes.data.questions.length > 0) {
+          examQuestions = qRes.data.questions;
+          saveJSON(STORAGE_KEYS.LIVE_QUESTIONS, examQuestions);
+        }
+
+        if (indicator) indicator.textContent = 'Terhubung ke Server';
+      } catch (e) {
+        if (indicator) indicator.textContent = 'Offline / Cache';
+      }
+
+      applyExamMetadataToUI();
+    }
+
+    function setupRealtimeSync() {
+      if (!supabaseClient) return;
+      supabaseClient
+        .channel('student-exam-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: SUPABASE_CONFIG.settingsTable }, () => syncFromSupabase())
+        .on('postgres_changes', { event: '*', schema: 'public', table: SUPABASE_CONFIG.questionsTable }, () => syncFromSupabase())
+        .subscribe();
+    }
+
+    async function requestEnterFullscreen() {
+      try {
+        const docEl = document.documentElement;
+        if (!document.fullscreenElement && docEl.requestFullscreen) {
+          await docEl.requestFullscreen();
+        }
+      } catch (e) {}
+    }
+
+    async function startExamSession(e) {
+      e.preventDefault();
+      hideStudentAlert();
+
+      await syncFromSupabase();
+
+      const name = document.getElementById('studentNameInput').value.trim();
+      const grade = document.getElementById('studentGradeInput').value;
+      const studentClass = document.getElementById('studentClassInput').value;
+      const inputToken = document.getElementById('examTokenInput').value.trim().toUpperCase();
+
+      if (!name) {
+        showStudentAlert('Nama siswa wajib diisi.', 'error');
+        return;
+      }
+
+      if (inputToken !== String(examSettings.token || '').trim().toUpperCase()) {
+        showStudentAlert('Token ujian tidak sesuai. Periksa kembali token dari guru/proktor.', 'error');
+        return;
+      }
+
+      if (!examQuestions.length) {
+        showStudentAlert('Soal ujian belum dipublikasikan oleh guru.', 'warning');
+        return;
+      }
+
+      await requestEnterFullscreen();
+
+      sessionState = {
+        active: true,
+        submitted: false,
+        studentName: name,
+        grade,
+        studentClass,
+        currentIndex: 0,
+        answers: {},
+        ragu: {},
+        violations: 0,
+        remainingSeconds: (Number(examSettings.durationMinutes) || 20) * 60,
+        timerId: null,
+      };
+
+      document.getElementById('activeStudentName').textContent = name;
+      document.getElementById('activeStudentClass').textContent = `Kelas ${studentClass}`;
+      document.getElementById('violationCounter').textContent = '0';
+      document.getElementById('maxViolationText').textContent = examSettings.maxViolations;
+
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('submittedView').classList.add('hidden');
+      document.getElementById('examView').classList.remove('hidden');
+      document.getElementById('examTimerBox').classList.remove('hidden');
+
+      renderCurrentQuestion();
+      startCountdownTimer();
+    }
+
+    function startCountdownTimer() {
+      if (sessionState.timerId) clearInterval(sessionState.timerId);
+      updateTimerUI();
+      sessionState.timerId = setInterval(() => {
+        if (!sessionState.active || sessionState.submitted) {
+          clearInterval(sessionState.timerId);
+          return;
+        }
+        sessionState.remainingSeconds -= 1;
+        updateTimerUI();
+        if (sessionState.remainingSeconds <= 0) {
+          clearInterval(sessionState.timerId);
+          submitExam('Waktu Habis');
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const sec = Math.max(0, sessionState.remainingSeconds);
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
+      document.getElementById('timerDisplay').textContent =
+        `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function renderCurrentQuestion() {
+      const idx = sessionState.currentIndex;
+      const q = examQuestions[idx];
+      if (!q) return;
+
+      document.getElementById('currentQuestionNum').textContent = idx + 1;
+      document.getElementById('currentQuestionTopic').textContent = q.topic || 'Matematika';
+      document.getElementById('questionPromptBox').innerHTML = escapeHtml(q.prompt);
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const selected = sessionState.answers[idx];
+      const optsContainer = document.getElementById('optionsContainer');
+
+      optsContainer.innerHTML = (q.options || []).map((opt, optIdx) => {
+        const isChecked = selected === optIdx;
+        return `
+          <button
+            type="button"
+            onclick="selectOption(${optIdx})"
+            class="w-full text-left p-4 rounded-2xl border transition flex items-start gap-3 cursor-pointer ${
+              isChecked
+                ? 'border-blue-950 bg-blue-50 text-blue-950 font-semibold'
+                : 'border-slate-200 hover:border-slate-300 bg-white text-slate-800'
+            }"
+          >
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${
+              isChecked ? 'bg-blue-950 text-white' : 'bg-slate-100 text-slate-700'
+            }">
+              ${letters[optIdx] || optIdx + 1}
+            </span>
+            <span class="pt-0.5 text-sm sm:text-base">${escapeHtml(opt)}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('prevBtn').disabled = idx === 0;
+      document.getElementById('nextBtn').textContent =
+        idx === examQuestions.length - 1 ? 'Cek Akhir' : 'Selanjutnya →';
+
+      renderQuestionNavGrid();
+      renderMath(document.getElementById('examView'));
+    }
+
+    function selectOption(optIdx) {
+      sessionState.answers[sessionState.currentIndex] = optIdx;
+      renderCurrentQuestion();
+    }
+
+    function toggleRagu() {
+      const idx = sessionState.currentIndex;
+      sessionState.ragu[idx] = !sessionState.ragu[idx];
+      renderQuestionNavGrid();
+    }
+
+    function navigateQuestion(delta) {
+      const next = sessionState.currentIndex + delta;
+      if (next >= 0 && next < examQuestions.length) {
+        sessionState.currentIndex = next;
+        renderCurrentQuestion();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      if (idx >= 0 && idx < examQuestions.length) {
+        sessionState.currentIndex = idx;
+        renderCurrentQuestion();
+      }
+    }
+
+    function renderQuestionNavGrid() {
+      const grid = document.getElementById('questionNavGrid');
+      grid.innerHTML = examQuestions.map((_, i) => {
+        const isCurrent = i === sessionState.currentIndex;
+        const isRagu = Boolean(sessionState.ragu[i]);
+        const isAnswered = sessionState.answers[i] !== undefined;
+
+        let cls = 'bg-slate-100 text-slate-700 border-slate-200';
+        if (isRagu) cls = 'bg-amber-400 text-slate-950 border-amber-500';
+        else if (isAnswered) cls = 'bg-emerald-600 text-white border-emerald-700';
+
+        if (isCurrent) cls += ' ring-2 ring-blue-950 ring-offset-1';
+
+        return `
+          <button
+            type="button"
+            onclick="jumpToQuestion(${i})"
+            class="h-9 rounded-xl border text-xs font-extrabold transition cursor-pointer ${cls}"
+          >
+            ${i + 1}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function registerViolation(reason) {
+      if (!sessionState.active || sessionState.submitted) return;
+      sessionState.violations += 1;
+      document.getElementById('violationCounter').textContent = sessionState.violations;
+
+      const maxV = Number(examSettings.maxViolations) || 3;
+      if (sessionState.violations >= maxV) {
+        submitExam('Batas Pelanggaran Tercapai');
+      } else {
+        showStudentAlert(
+          `Peringatan (${sessionState.violations}/${maxV}): ${reason}. Tetap berada di layar penuh ujian!`,
+          'warning'
+        );
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && sessionState.active && !sessionState.submitted) {
+        registerViolation('Terdeteksi berpindah tab/jendela');
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && sessionState.active && !sessionState.submitted) {
+        registerViolation('Keluar dari mode layar penuh');
+      }
+    });
+
+    function confirmSubmitExam() {
+      const unanswered = examQuestions.length - Object.keys(sessionState.answers).length;
+      const msg = unanswered > 0
+        ? `Masih ada ${unanswered} soal belum dijawab. Yakin ingin mengakhiri ujian sekarang?`
+        : 'Yakin ingin mengirimkan semua jawaban sekarang?';
+      if (window.confirm(msg)) {
+        submitExam('Selesai');
+      }
+    }
+
+    async function submitExam(statusLabel = 'Selesai') {
+      if (sessionState.submitted) return;
+      sessionState.submitted = true;
+      sessionState.active = false;
+      if (sessionState.timerId) clearInterval(sessionState.timerId);
+      hideStudentAlert();
+
+      let correctCount = 0;
+      examQuestions.forEach((q, idx) => {
+        if (sessionState.answers[idx] === q.answerIndex) {
+          correctCount += 1;
+        }
+      });
+
+      const totalQuestions = examQuestions.length;
+      const score = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+      const submittedAt = new Date().toLocaleString('id-ID');
+
+      const localScores = loadJSON(STORAGE_KEYS.SCORES, []);
+      localScores.unshift({
+        name: sessionState.studentName,
+        grade: sessionState.grade,
+        studentClass: sessionState.studentClass,
+        score,
+        correctCount,
+        totalQuestions,
+        violations: sessionState.violations,
+        status: statusLabel,
+        submittedAt,
+      });
+      saveJSON(STORAGE_KEYS.SCORES, localScores);
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from(SUPABASE_CONFIG.table).insert({
+            student_name: sessionState.studentName,
+            grade: sessionState.grade,
+            student_class: sessionState.studentClass,
+            score,
+            correct_count: correctCount,
+            total_questions: totalQuestions,
+            violations: sessionState.violations,
+            status: statusLabel,
+            submitted_at: submittedAt,
+          });
+        } catch (e) {}
+      }
+
+      document.getElementById('examView').classList.add('hidden');
+      document.getElementById('examTimerBox').classList.add('hidden');
+      document.getElementById('submittedView').classList.remove('hidden');
+
+      document.getElementById('submittedStudentName').textContent = sessionState.studentName;
+      document.getElementById('submittedStudentClass').textContent = `Kelas ${sessionState.studentClass}`;
+      document.getElementById('submittedStatusText').textContent = statusLabel;
+      document.getElementById('submittedTimeText').textContent = submittedAt;
+    }
+
+    async function returnToLoginPage() {
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        }
+      } catch (e) {}
+
+      document.getElementById('studentLoginForm').reset();
+      updateClassDropdown();
+      document.getElementById('submittedView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateClassDropdown();
+      syncFromSupabase();
+      setupRealtimeSync();
+    });
+  </script>
+</body>
+</html>
