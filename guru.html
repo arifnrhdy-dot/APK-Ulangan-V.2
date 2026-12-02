@@ -103,57 +103,58 @@
         </div>
       </div>
 
-      <nav class="p-3 space-y-1 text-sm">
-        <div class="px-3 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-300/80">
+<nav class="p-3 space-y-1 text-sm">
+        <div class="px-2 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-300/80 text-left">
           Menu Proktor Utama
         </div>
-        <button type="button" data-menu="beranda" onclick="switchMenu('beranda')" class="anbk-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-left transition cursor-pointer bg-white text-blue-950 shadow-xs">
-          <span>🏠</span>
-          <span>Beranda</span>
+        <button type="button" data-menu="beranda" onclick="switchMenu('beranda')" class="anbk-nav-btn w-full flex items-center justify-start gap-2.5 px-2.5 py-2.5 rounded-xl font-semibold text-left transition cursor-pointer bg-white text-blue-950 shadow-xs">
+          <span class="w-5 text-center shrink-0">🏠</span>
+          <span class="flex-1 text-left truncate">Beranda</span>
         </button>
-        <button type="button" data-menu="status-peserta" onclick="switchMenu('status-peserta')" class="anbk-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
-          <span>📋</span>
-          <span>Status Peserta</span>
+        <button type="button" data-menu="status-peserta" onclick="switchMenu('status-peserta')" class="anbk-nav-btn w-full flex items-center justify-start gap-2.5 px-2.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
+          <span class="w-5 text-center shrink-0">📋</span>
+          <span class="flex-1 text-left truncate">Status Peserta</span>
         </button>
-        <button type="button" data-menu="daftar-peserta" onclick="switchMenu('daftar-peserta')" class="anbk-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
-          <span>👥</span>
-          <span>Daftar Peserta (<span id="sidebarActiveParticipantCount">0</span>)</span>
+        <button type="button" data-menu="daftar-peserta" onclick="switchMenu('daftar-peserta')" class="anbk-nav-btn w-full flex items-center justify-start gap-2.5 px-2.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
+          <span class="w-5 text-center shrink-0">👥</span>
+          <span class="flex-1 text-left truncate">Daftar Peserta (<span id="sidebarActiveParticipantCount">0</span>)</span>
         </button>
-        <button type="button" data-menu="status-tes" onclick="switchMenu('status-tes')" class="anbk-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
-          <span>⏱️</span>
-          <span>Status Tes</span>
+        <button type="button" data-menu="status-tes" onclick="switchMenu('status-tes')" class="anbk-nav-btn w-full flex items-center justify-start gap-2.5 px-2.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
+          <span class="w-5 text-center shrink-0">⏱️</span>
+          <span class="flex-1 text-left truncate">Status Tes</span>
         </button>
-        <button type="button" data-menu="reset-login" onclick="switchMenu('reset-login')" class="anbk-nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
-          <span class="flex items-center gap-3"><span>🔄</span><span>Request Reset Login</span></span>
-          <span id="sidebarResetBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white">0</span>
+        <button type="button" data-menu="reset-login" onclick="switchMenu('reset-login')" class="anbk-nav-btn w-full flex items-center justify-start gap-2.5 px-2.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
+          <span class="w-5 text-center shrink-0">🔄</span>
+          <span class="flex-1 text-left truncate">Request Reset Login</span>
+          <span id="sidebarResetBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white shrink-0">0</span>
         </button>
-        <button type="button" data-menu="daftar-login" onclick="switchMenu('daftar-login')" class="anbk-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
-          <span>✅</span>
-          <span>Daftar Login</span>
+        <button type="button" data-menu="daftar-login" onclick="switchMenu('daftar-login')" class="anbk-nav-btn w-full flex items-center justify-start gap-2.5 px-2.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
+          <span class="w-5 text-center shrink-0">✅</span>
+          <span class="flex-1 text-left truncate">Daftar Login</span>
         </button>
-        <button type="button" data-menu="kelompok-tes" onclick="switchMenu('kelompok-tes')" class="anbk-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
-          <span>🗂️</span>
-          <span>Kelompok Tes</span>
+        <button type="button" data-menu="kelompok-tes" onclick="switchMenu('kelompok-tes')" class="anbk-nav-btn w-full flex items-center justify-start gap-2.5 px-2.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
+          <span class="w-5 text-center shrink-0">🗂️</span>
+          <span class="flex-1 text-left truncate">Kelompok Tes</span>
         </button>
-        <button type="button" data-menu="laporan-pengolahan" onclick="switchMenu('laporan-pengolahan')" class="anbk-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
-          <span>📊</span>
-          <span>Laporan Pengolahan</span>
+        <button type="button" data-menu="laporan-pengolahan" onclick="switchMenu('laporan-pengolahan')" class="anbk-nav-btn w-full flex items-center justify-start gap-2.5 px-2.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
+          <span class="w-5 text-center shrink-0">📊</span>
+          <span class="flex-1 text-left truncate">Laporan Pengolahan</span>
         </button>
 
-        <div class="px-3 pt-4 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-300/80">
+        <div class="px-2 pt-4 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-300/80 text-left">
           Kelola Ujian &amp; Soal
         </div>
-        <button type="button" data-menu="bank-soal" onclick="switchMenu('bank-soal')" class="anbk-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
-          <span>📝</span>
-          <span>Bank Soal (<span id="sidebarQuestionCount">0</span>)</span>
+        <button type="button" data-menu="bank-soal" onclick="switchMenu('bank-soal')" class="anbk-nav-btn w-full flex items-center justify-start gap-2.5 px-2.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
+          <span class="w-5 text-center shrink-0">📝</span>
+          <span class="flex-1 text-left truncate">Bank Soal (<span id="sidebarQuestionCount">0</span>)</span>
         </button>
-        <button type="button" data-menu="pengaturan" onclick="switchMenu('pengaturan')" class="anbk-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
-          <span>⚙️</span>
-          <span>Pengaturan Ujian</span>
+        <button type="button" data-menu="pengaturan" onclick="switchMenu('pengaturan')" class="anbk-nav-btn w-full flex items-center justify-start gap-2.5 px-2.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
+          <span class="w-5 text-center shrink-0">⚙️</span>
+          <span class="flex-1 text-left truncate">Pengaturan Ujian</span>
         </button>
-        <button type="button" data-menu="profil-tampilan" onclick="switchMenu('profil-tampilan')" class="anbk-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
-          <span>🎨</span>
-          <span>Profil &amp; Tampilan</span>
+        <button type="button" data-menu="profil-tampilan" onclick="switchMenu('profil-tampilan')" class="anbk-nav-btn w-full flex items-center justify-start gap-2.5 px-2.5 py-2.5 rounded-xl font-medium text-left transition cursor-pointer text-blue-100 hover:bg-white/10">
+          <span class="w-5 text-center shrink-0">🎨</span>
+          <span class="flex-1 text-left truncate">Profil &amp; Tampilan</span>
         </button>
       </nav>
     </div>
